@@ -78,7 +78,7 @@ class DateModel : Cloneable, Iterable<DateItem> {
             return null
         }
 
-        return when (val startDate = dates.first()) {
+        return when (val startDate: DateItem = dates.first()) {
             is DateSingle -> startDate.date
             is DateRange -> startDate.start
         }
@@ -94,7 +94,7 @@ class DateModel : Cloneable, Iterable<DateItem> {
             return null
         }
 
-        return when (val startDate = dates.last()) {
+        return when (val startDate: DateItem = dates.last()) {
             is DateSingle -> startDate.date
             is DateRange -> startDate.end
         }

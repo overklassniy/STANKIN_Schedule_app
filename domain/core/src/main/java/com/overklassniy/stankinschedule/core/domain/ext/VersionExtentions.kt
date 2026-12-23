@@ -17,7 +17,7 @@ infix fun String.isOlderVersionThan(other: String): Boolean {
 
     return (0 until maxOf(latest.size, current.size))
         .map { i -> latest.getOrElse(i) { 0 } to current.getOrElse(i) { 0 } }
-        .firstOrNull { (l, c) -> l != c }
-        ?.let { (l, c) -> l > c }
+        .firstOrNull { [l, c] -> l != c }
+        ?.let { [l, c] -> l > c }
         ?: false
 }

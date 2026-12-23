@@ -20,7 +20,7 @@
 
 - Android Studio Otter или новее
 - JDK 25
-- Android SDK: platform `android-37`, build-tools `36.0.0`
+- Android SDK: platform `android-37.1`, build-tools `36.0.0`
 - minSdk приложения — 26
 
 Сборка:

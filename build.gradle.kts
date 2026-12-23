@@ -2,6 +2,7 @@
 
 ext {
     extra["appCompileSdkVersion"] = 37
+    extra["appCompileSdkMinor"] = 1
     extra["appMinSdkVersion"] = 26
     extra["appTargetSdkVersion"] = 36
     extra["appVersionCode"] = 340
@@ -46,6 +47,13 @@ allprojects {
 }
 
 subprojects {
+    val kotlinVersion = rootProject.libs.versions.kotlin.get()
+    configurations.all {
+        resolutionStrategy {
+            force("org.jetbrains.kotlin:kotlin-metadata-jvm:$kotlinVersion")
+        }
+    }
+
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
@@ -71,6 +79,16 @@ subprojects {
         parallel.set(true)
         ignoreFailures.set(true)
         config.setFrom(rootProject.layout.projectDirectory.file("detekt.yml"))
+    }
+
+    afterEvaluate {
+        extensions.findByType<com.android.build.api.dsl.CommonExtension>()?.apply {
+            compileSdk {
+                version = release(rootProject.extra["appCompileSdkVersion"] as Int) {
+                    minorApiLevel = rootProject.extra["appCompileSdkMinor"] as Int
+                }
+            }
+        }
     }
 }
 

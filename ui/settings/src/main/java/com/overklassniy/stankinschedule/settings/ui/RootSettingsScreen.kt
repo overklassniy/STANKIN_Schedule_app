@@ -277,14 +277,14 @@ fun RootSettingsScreen(
                                     Regex("^#+\\s*", RegexOption.MULTILINE),
                                     ""
                                 ) // Remove headers ##
-                                .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1") // Remove bold **text**
-                                .replace(Regex("\\*([^*]+)\\*"), "$1") // Remove italic *text*
+                                .replace(Regex("""\*\*([^*]+)\*\*"""), "$1") // Remove bold **text**
+                                .replace(Regex("""\*([^*]+)\*"""), "$1") // Remove italic *text*
                                 .replace(
                                     Regex("^-\\s*", RegexOption.MULTILINE),
                                     "• "
                                 ) // Заменяем дефис пунктом списка
                                 .replace(
-                                    Regex("\\[([^]]+)]\\([^)]+\\)"),
+                                    Regex("""\[([^]]+)]\([^)]+\)"""),
                                     "$1"
                                 ) // Убираем ссылки вида [текст](url)
                                 .replace(Regex("\n{3,}"), "\n\n") // Схлопываем множественные переводы строк

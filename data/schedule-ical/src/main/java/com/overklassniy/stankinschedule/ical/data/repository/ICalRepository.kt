@@ -9,31 +9,34 @@ import com.overklassniy.stankinschedule.schedule.ical.domain.model.ICalRecurrenc
 import com.overklassniy.stankinschedule.schedule.ical.domain.repository.ICalExporter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import net.fortuna.ical4j.model.Calendar
+import net.fortuna.ical4j.model.ComponentList
 import net.fortuna.ical4j.model.ParameterList
+import net.fortuna.ical4j.model.PropertyList
 import net.fortuna.ical4j.model.Recur
 import net.fortuna.ical4j.model.component.Standard
 import net.fortuna.ical4j.model.component.VEvent
 import net.fortuna.ical4j.model.component.VTimeZone
-import net.fortuna.ical4j.model.property.CalScale
 import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.DtEnd
 import net.fortuna.ical4j.model.property.DtStart
 import net.fortuna.ical4j.model.property.Location
-import net.fortuna.ical4j.model.property.Method
 import net.fortuna.ical4j.model.property.ProdId
 import net.fortuna.ical4j.model.property.RRule
 import net.fortuna.ical4j.model.property.Sequence
-import net.fortuna.ical4j.model.property.Status
 import net.fortuna.ical4j.model.property.Summary
-import net.fortuna.ical4j.model.property.Transp
 import net.fortuna.ical4j.model.property.TzId
 import net.fortuna.ical4j.model.property.TzName
 import net.fortuna.ical4j.model.property.TzOffsetFrom
 import net.fortuna.ical4j.model.property.TzOffsetTo
 import net.fortuna.ical4j.model.property.Uid
-import net.fortuna.ical4j.model.property.Version
 import net.fortuna.ical4j.model.property.XProperty
+import net.fortuna.ical4j.model.property.immutable.ImmutableCalScale
+import net.fortuna.ical4j.model.property.immutable.ImmutableMethod
+import net.fortuna.ical4j.model.property.immutable.ImmutableStatus
+import net.fortuna.ical4j.model.property.immutable.ImmutableTransp
+import net.fortuna.ical4j.model.property.immutable.ImmutableVersion
 import net.fortuna.ical4j.util.RandomUidGenerator
+import java.time.temporal.Temporal
 import javax.inject.Inject
 
 /**
@@ -60,43 +63,7 @@ class ICalRepository @Inject constructor(
      * @throws IllegalAccessException Если не удалось получить дескриптор файла
      */
     override suspend fun export(calendar: ICalCalendar, path: String) {
-        val ical = Calendar().apply {
-            properties.apply {
-                add(ProdId(calendar.prodId))
-                add(Version.VERSION_2_0)
-                add(CalScale.GREGORIAN)
-                add(Method.PUBLISH)
-                add(XProperty("X-WR-CALNAME", calendar.name))
-                add(XProperty("X-WR-CALDESC", "Расписание ${calendar.name}"))
-                add(XProperty("X-WR-TIMEZONE", calendar.timeZone))
-            }
-
-            components.apply {
-                add(
-                    VTimeZone().apply {
-                        observances.apply {
-                            add(Standard().apply {
-                                properties.apply {
-                                    add(TzName(calendar.timeZoneName))
-                                    add(TzOffsetFrom(calendar.timeZoneOffset))
-                                    add(TzOffsetTo(calendar.timeZoneOffset))
-                                    add(DtStart("19700101T000000"))
-                                }
-                            })
-                        }
-                        properties.apply {
-                            add(TzId(calendar.timeZone))
-                            add(XProperty("X-LIC-LOCATION", calendar.timeZone))
-                        }
-                    }
-                )
-
-                val generator = RandomUidGenerator()
-                calendar.events.forEach { event ->
-                    add(createEvent(generator.generateUid(), calendar, event))
-                }
-            }
-        }.toString()
+        val ical = buildICalString(calendar)
 
         context.contentResolver.openOutputStream(path.toUri()).use { stream ->
             if (stream == null) throw IllegalAccessException("Failed to get file descriptor")
@@ -108,24 +75,76 @@ class ICalRepository @Inject constructor(
     }
 }
 
-private fun createEvent(uid: Uid, calendar: ICalCalendar, event: ICalEvent): VEvent {
-    return VEvent().apply {
-        properties.apply {
-            add(uid)
-            add(Summary(event.summory))
-            add(Description(event.description))
-            add(Location(event.location))
-            add(DtStart(timeZoneParameterList(calendar.timeZone), event.date.startTime))
-            add(DtEnd(timeZoneParameterList(calendar.timeZone), event.date.endTime))
-            add(Sequence(0))
-            add(Status.VEVENT_CONFIRMED)
-            add(Transp.OPAQUE)
+/**
+ * Сериализует [ICalCalendar] в строку формата iCalendar (.ics).
+ *
+ * @param calendar Объект календаря с данными расписания.
+ * @return Строковое представление календаря iCal.
+ */
+internal fun buildICalString(calendar: ICalCalendar): String {
+    val standard = Standard(
+        PropertyList(
+            listOf(
+                TzName(calendar.timeZoneName),
+                TzOffsetFrom(calendar.timeZoneOffset),
+                TzOffsetTo(calendar.timeZoneOffset),
+                DtStart<Temporal>("19700101T000000"),
+            )
+        )
+    )
 
-            if (event.date is ICalRecurrenceDate) {
-                add(createRRule(event.date as ICalRecurrenceDate))
-            }
+    val timeZone = VTimeZone(
+        PropertyList(
+            listOf(
+                TzId(calendar.timeZone),
+                XProperty("X-LIC-LOCATION", calendar.timeZone),
+            )
+        ),
+        ComponentList(listOf(standard))
+    )
+
+    val generator = RandomUidGenerator()
+    val components = buildList {
+        add(timeZone)
+        calendar.events.forEach { event ->
+            add(createEvent(generator.generateUid(), calendar, event))
         }
     }
+
+    return Calendar(
+        PropertyList(
+            listOf(
+                ProdId(calendar.prodId),
+                ImmutableVersion.VERSION_2_0,
+                ImmutableCalScale.GREGORIAN,
+                ImmutableMethod.PUBLISH,
+                XProperty("X-WR-CALNAME", calendar.name),
+                XProperty("X-WR-CALDESC", "Расписание ${calendar.name}"),
+                XProperty("X-WR-TIMEZONE", calendar.timeZone),
+            )
+        ),
+        ComponentList(components)
+    ).toString()
+}
+
+private fun createEvent(uid: Uid, calendar: ICalCalendar, event: ICalEvent): VEvent {
+    val properties = buildList {
+        add(uid)
+        add(Summary(event.summory))
+        add(Description(event.description))
+        add(Location(event.location))
+        add(DtStart<Temporal>(timeZoneParameterList(calendar.timeZone), event.date.startTime))
+        add(DtEnd<Temporal>(timeZoneParameterList(calendar.timeZone), event.date.endTime))
+        add(Sequence(0))
+        add(ImmutableStatus.VEVENT_CONFIRMED)
+        add(ImmutableTransp.OPAQUE)
+
+        val date = event.date
+        if (date is ICalRecurrenceDate) {
+            add(createRRule(date))
+        }
+    }
+    return VEvent(PropertyList(properties))
 }
 
 /**
@@ -138,17 +157,15 @@ private fun createEvent(uid: Uid, calendar: ICalCalendar, event: ICalEvent): VEv
  * @param date Дата с параметрами повторения
  * @return RRule Объект правила повторения ical4j
  */
-private fun createRRule(date: ICalRecurrenceDate): RRule {
+private fun createRRule(date: ICalRecurrenceDate): RRule<Temporal> {
     return RRule(
         Recur(
             buildString {
                 append("FREQ=WEEKLY;")
                 append("UNTIL=${date.untilDate};")
-                if (date.frequency is ICalFrequency.ICalWeekly) {
-                    val interval = (date.frequency as ICalFrequency.ICalWeekly).interval
-                    if (interval > 1) {
-                        append("INTERVAL=$interval;")
-                    }
+                val frequency = date.frequency
+                if (frequency is ICalFrequency.ICalWeekly && frequency.interval > 1) {
+                    append("INTERVAL=${frequency.interval};")
                 }
                 append("BYDAY=${date.byDay.tag}")
             }
@@ -157,7 +174,5 @@ private fun createRRule(date: ICalRecurrenceDate): RRule {
 }
 
 private fun timeZoneParameterList(timeZone: String): ParameterList {
-    return ParameterList().apply {
-        add(net.fortuna.ical4j.model.parameter.TzId(timeZone))
-    }
+    return ParameterList(listOf(net.fortuna.ical4j.model.parameter.TzId(timeZone)))
 }

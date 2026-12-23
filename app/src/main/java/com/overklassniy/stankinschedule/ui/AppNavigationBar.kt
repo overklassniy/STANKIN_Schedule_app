@@ -5,8 +5,6 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,9 +37,7 @@ fun AppNavigationBar(
         // Определяем, выбран ли текущий элемент.
         // Используется startsWith, чтобы подсвечивать родительский раздел
         // даже если пользователь находится на вложенном экране (например, schedule/details).
-        val isSelected by derivedStateOf {
-            currentDestination?.route?.startsWith(screen.route) == true
-        }
+        val isSelected = currentDestination?.route?.startsWith(screen.route) == true
 
         NavigationBarItem(
             icon = {
@@ -68,7 +64,7 @@ fun AppNavigationBar(
                         // Сохраняем состояние экрана, с которого уходим,
                         // чтобы при возврате восстановить скролл, введенный текст и т.д.
                         // Логика saveState здесь также учитывает сброс стека при повторном нажатии на активную вкладку.
-                        saveState = !isSelected || currentDestination?.route == screen.route
+                        saveState = !isSelected || currentDestination.route == screen.route
                     }
                     // Не создаем новую копию экрана, если он уже на вершине стека
                     launchSingleTop = true

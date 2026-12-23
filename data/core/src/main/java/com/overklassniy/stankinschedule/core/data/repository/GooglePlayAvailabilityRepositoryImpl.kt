@@ -28,7 +28,7 @@ class GooglePlayAvailabilityRepositoryImpl @Inject constructor(
                     .build()
                 val response = okHttpClient.newCall(request).execute()
                 val code = response.code
-                val body = response.body?.string() ?: ""
+                val body = response.body.string()
                 response.close()
 
                 if (code != HTTP_OK) {

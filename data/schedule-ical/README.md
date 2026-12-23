@@ -8,6 +8,8 @@ Data-слой экспорта расписания в iCal-формат. Реа
 src/main/java/com/overklassniy/stankinschedule/ical/data/
   di/                          - DI-модуль iCal
   repository/                  - Реализация репозитория экспорта
+src/test/java/com/overklassniy/stankinschedule/ical/data/
+  repository/                  - Unit-тесты генерации iCal (.ics)
 ```
 
 ## Ключевые компоненты

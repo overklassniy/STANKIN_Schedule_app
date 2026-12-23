@@ -8,6 +8,8 @@ Data layer for schedule export to iCal format. Implements repository for convert
 src/main/java/com/overklassniy/stankinschedule/ical/data/
   di/                          - iCal DI module
   repository/                  - Export repository implementation
+src/test/java/com/overklassniy/stankinschedule/ical/data/
+  repository/                  - Unit tests for iCal (.ics) generation
 ```
 
 ## Key components

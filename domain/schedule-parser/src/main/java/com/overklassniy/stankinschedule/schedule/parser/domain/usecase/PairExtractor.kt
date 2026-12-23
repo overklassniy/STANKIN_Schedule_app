@@ -286,17 +286,17 @@ class PairExtractor {
     }
 
     object ParserPatterns {
-        const val TITLE = "([а-яА-ЯёЁa-zA-Z0-9\\.\\s\\,\\-\\(\\)\\/\\:]+?\\.)"
-        const val LECTURER = "([а-яА-ЯёЁa-zA-Z0-9 \\t\\_\\.]+?\\s*)?"
+        const val TITLE = """([а-яА-ЯёЁa-zA-Z0-9\.\s\,\-\(\)\/\:]+?\.)"""
+        const val LECTURER = """([а-яА-ЯёЁa-zA-Z0-9 \t\_\.]+?\s*)?"""
         const val TYPE =
-            "((лабораторные занятия|Лабораторные занятия|Лабораторная|семинар|Семинар|лекции|Лекции|лекция|Лекция)\\.|(?<=\\s)\\.)"
-        const val SUBGROUP = "(\\([абАБaAbB]\\)\\.)?"
-        const val CLASSROOM = "([^\\[\\]]+?\\.)"
+            """((лабораторные занятия|Лабораторные занятия|Лабораторная|семинар|Семинар|лекции|Лекции|лекция|Лекция)\.|(?<=\s)\.)"""
+        const val SUBGROUP = """(\([абАБaAbB]\)\.)?"""
+        const val CLASSROOM = """([^\[\]]+?\.)"""
         const val DATE =
-            "(\\[(?:(?:\\,)|(?:\\s?\\d{2}\\.\\d{2}\\-\\d{2}\\.\\d{2}\\s*?[чкЧК]\\.[нН]\\.{1,2})|(?:\\s?\\d{2}\\.\\d{2}))+\\])"
-        const val DATE_RANGE = "\\s?(\\d{2}\\.\\d{2})-(\\d{2}\\.\\d{2})\\s*?([чк]\\.[н]\\.)"
-        const val DATE_SINGLE = "\\s?(\\d{2}\\.\\d{2})"
+            """(\[(?:(?:\,)|(?:\s?\d{2}\.\d{2}\-\d{2}\.\d{2}\s*?[чкЧК]\.[нН]\.{1,2})|(?:\s?\d{2}\.\d{2}))+\])"""
+        const val DATE_RANGE = """\s?(\d{2}\.\d{2})-(\d{2}\.\d{2})\s*?([чк]\.[н]\.)"""
+        const val DATE_SINGLE = """\s?(\d{2}\.\d{2})"""
         val COMMON = listOf(TITLE, LECTURER, TYPE, SUBGROUP, CLASSROOM, DATE)
-            .joinToString("\\s?")
+            .joinToString("""\s?""")
     }
 }
