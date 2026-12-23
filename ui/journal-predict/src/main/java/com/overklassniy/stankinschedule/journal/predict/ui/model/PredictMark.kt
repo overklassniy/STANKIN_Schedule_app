@@ -10,9 +10,9 @@ import com.overklassniy.stankinschedule.journal.core.domain.model.MarkType
  * @property isExposed Отображать ли оценку в UI.
  * @property value Текущее значение оценки (0, если пусто).
  */
-class PredictMark(
+data class PredictMark(
     val discipline: String,
     val type: MarkType,
     val isExposed: Boolean,
-    var value: Int,
+    val value: Int,
 )

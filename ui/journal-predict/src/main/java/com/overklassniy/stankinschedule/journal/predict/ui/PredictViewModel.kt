@@ -80,14 +80,17 @@ class PredictViewModel @Inject constructor(
     }
 
     fun updatePredictMark(item: PredictMark, value: Int) {
-        val marks = semesterMarks
-        if (marks != null) {
-            marks.updateMark(item.discipline, item.type, value)
-            hasUserModification = true
-            updatePredictRating()
+        val marks = semesterMarks ?: return
+        marks.updateMark(item.discipline, item.type, value)
+        hasUserModification = true
+        updatePredictRating()
 
-            _predictMarks.value[item.discipline]?.find { it.type == item.type }?.value = value
+        val currentMarks = _predictMarks.value
+        val disciplineMarks = currentMarks[item.discipline] ?: return
+        val updatedDisciplineMarks = disciplineMarks.map { mark ->
+            if (mark.type == item.type) mark.copy(value = value) else mark
         }
+        _predictMarks.value = currentMarks + (item.discipline to updatedDisciplineMarks)
     }
 
     fun changeSemester(semester: JournalSemester) {

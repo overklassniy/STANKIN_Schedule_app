@@ -302,7 +302,7 @@ fun PredictDisciplines(
 
             if (visibleMarks.isEmpty()) return@forEach
 
-            stickyHeader {
+            stickyHeader(key = "header_$header") {
                 Card(
                     shape = RectangleShape,
                     modifier = Modifier.fillMaxWidth()
@@ -314,7 +314,7 @@ fun PredictDisciplines(
                     )
                 }
             }
-            item {
+            item(key = "marks_$header") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
