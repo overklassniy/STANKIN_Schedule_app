@@ -351,10 +351,10 @@ private class MarkdownBodyConverter(private val linkColor: String) {
  */
 private fun processInlineMarkdown(text: String, linkColor: String): String {
     return text
-        .replace(Regex("\\*\\*(.+?)\\*\\*"), "<strong>$1</strong>")
-        .replace(Regex("(?<!\\*)\\*(?!\\*)(.+?)(?<!\\*)\\*(?!\\*)"), "<em>$1</em>")
+        .replace(Regex("""\*\*(.+?)\*\*"""), "<strong>$1</strong>")
+        .replace(Regex("""(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)"""), "<em>$1</em>")
         .replace(
-            Regex("\\[([^]]+)]\\(([^)]+)\\)"),
-            "<a href=\"$2\" style=\"color: $linkColor;\">$1</a>"
+            Regex("""\[([^]]+)]\(([^)]+)\)"""),
+            """<a href="$2" style="color: $linkColor;">$1</a>"""
         )
 }

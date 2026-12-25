@@ -81,6 +81,9 @@
 -dontwarn com.gemalto.jp2.**
 -dontwarn com.google.re2j.**
 -dontwarn org.slf4j.impl.StaticLoggerBinder
+# iCal4j 4.x использует java.time.zone.ZoneRulesProvider только на JVM и имеет
+# встроенный fallback-режим на Android, где этот класс скрыт в SDK.
+-dontwarn java.time.zone.ZoneRulesProvider
 #===================================================================================================
 
 #===================================================================================================
